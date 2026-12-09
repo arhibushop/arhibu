@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1637B8">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>ARHIBU</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;700;800&family=Noto+Sans+Ethiopic:wght@400;600;700&display=swap">
+<style>
+:root{--bg:#fff;--ink:#0d1b4a;--mut:#5b668a;--line:#dfe5f6;--blue:#1637B8;--blue2:#e8edfc;--tile:#f3f6fd;--ok:#12805c;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b1230;--ink:#eef1ff;--mut:#9aa6d1;--line:#25305f;--blue:#6f8cff;--blue2:#18235a;--tile:#121b45}}
+:root[data-theme="dark"]{--bg:#0b1230;--ink:#eef1ff;--mut:#9aa6d1;--line:#25305f;--blue:#6f8cff;--blue2:#18235a;--tile:#121b45}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Noto Sans Ethiopic","Sora",system-ui,sans-serif}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:8px;padding:10px 14px}
+.logo{font:800 22px Sora,sans-serif;letter-spacing:.04em;color:var(--blue);margin-right:auto}
+.ib{border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:7px 11px;font-weight:600;position:relative}
+.ib b{position:absolute;top:-7px;right:-6px;background:var(--blue);color:#fff;border-radius:99px;font-size:11px;min-width:19px;height:19px;display:grid;place-items:center}
+.hero{background:var(--blue);color:#fff;padding:26px 16px 24px}
+.hero h1{font:800 clamp(30px,9vw,46px)/1.05 Sora,"Noto Sans Ethiopic",sans-serif;margin:0 0 8px;letter-spacing:-.02em;max-width:14ch}
+.hero p{margin:0;opacity:.88;max-width:34ch}
+.wrap{padding:14px;max-width:980px;margin:auto}
+.search{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--tile)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:12px 0}
+.chip{white-space:nowrap;border:1px solid var(--line);background:var(--bg);border-radius:99px;padding:6px 14px}
+.chip.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+@media(min-width:700px){.grid{grid-template-columns:repeat(4,1fr)}}
+.card{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--bg);display:flex;flex-direction:column}
+.pic{aspect-ratio:1;display:grid;place-items:center;font-size:56px;position:relative;cursor:pointer;border:0;width:100%}
+.pic{overflow:hidden}.heart{position:absolute;top:8px;right:8px;background:var(--bg);border:1px solid var(--line);border-radius:99px;width:34px;height:34px;font-size:17px;line-height:1;color:var(--blue)}
+.off{position:absolute;top:8px;left:8px;background:var(--blue);color:#fff;border-radius:6px;font-size:12px;font-weight:700;padding:2px 7px}
+.info{padding:10px;display:flex;flex-direction:column;gap:4px;flex:1}
+.name{font-weight:600;line-height:1.3}
+.price{font:700 15px Sora,sans-serif}
+.price s{font-weight:400;color:var(--mut);font-size:12px;margin-left:6px}
+.btn{border:0;background:var(--blue);color:#fff;border-radius:10px;padding:10px 14px;font-weight:700}
+.btn.alt{background:var(--blue2);color:var(--blue)}
+.btn[disabled]{opacity:.45}
+.card .btn{margin-top:auto;padding:8px}
+.sheet{position:fixed;inset:0;z-index:20;background:rgba(5,10,40,.55);display:none;align-items:flex-end;justify-content:center}
+.sheet.open{display:flex}
+.panel{background:var(--bg);width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:16px;padding-bottom:calc(16px + env(safe-area-inset-bottom,0px));animation:up .22s ease-out}
+@keyframes up{from{transform:translateY(24px);opacity:.4}}
+@media(prefers-reduced-motion:reduce){.panel{animation:none}}
+.row{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.row .em{width:48px;height:48px;border-radius:10px;display:grid;place-items:center;font-size:26px}
+.row .t{flex:1}
+.qty{display:flex;align-items:center;gap:8px}
+.qty button{width:30px;height:30px;border-radius:8px;border:1px solid var(--line);background:var(--bg)}
+label{display:block;font-weight:600;margin:10px 0 4px}
+.in{width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;background:var(--tile)}
+.err{color:#c0392b;font-size:13px;min-height:18px}
+.tot{display:flex;justify-content:space-between;font:700 17px Sora,sans-serif;padding:12px 0}
+.acts{display:grid;gap:8px}
+.tg{background:#229ed9}.wa{background:#1f9d55}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;z-index:40;display:none;max-width:90%}
+.mut{color:var(--mut)}
+footer{padding:22px 16px 30px;text-align:center;color:var(--mut);border-top:1px solid var(--line);margin-top:18px}
+.ok{color:var(--ok);font-weight:700}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">ARHIBU</div>
+  <button class="ib" id="lang" aria-label="Language">EN</button>
+  <button class="ib" id="wishB" aria-label="Wishlist">♥<b id="wishN">0</b></button>
+  <button class="ib" id="cartB" aria-label="Cart">🛒<b id="cartN">0</b></button>
+</header>
+
+<section class="hero">
+  <h1 id="hTitle"></h1>
+  <p id="hSub"></p>
+</section>
+
+<main class="wrap">
+  <input class="search" id="q" type="search">
+  <div class="chips" id="chips"></div>
+  <div class="grid" id="grid"></div>
+  <p class="mut" id="empty" hidden></p>
+</main>
+
+<footer id="foot"></footer>
+
+<div class="sheet" id="sheet"><div class="panel" id="panel"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+var TG="ARHIBUSHOP", WA="251983474897";
+var L={
+ en:{slogan:"Shop Everything, Everywhere.",sub:"Order in minutes. Pay when we agree on delivery, on Telegram or WhatsApp.",search:"Search products",all:"All",add:"Add to cart",out:"Sold out",empty:"No products match. Try another word or category.",cart:"Your cart",cartEmpty:"Your cart is empty. Add something you like.",wish:"Wishlist",wishEmpty:"Nothing saved yet. Tap ♥ on a product.",total:"Total",checkout:"Checkout",name:"Full name",phone:"Phone number",email:"Email (optional)",addr:"Delivery address",notes:"Order notes (optional)",sendTg:"Order on Telegram",sendWa:"Order on WhatsApp",copy:"Copy order message",copied:"Message copied",close:"Close",back:"Back",needName:"Enter your name.",pay:"Preferred payment",cod:"Cash on delivery",bank:"Bank transfer",fail:"Could not place the order. Check stock and try again.",needPhone:"Enter a valid phone number.",needAddr:"Enter your delivery address.",done:"Your order message is ready",doneSub:"Send it to us on Telegram or WhatsApp. We confirm the price, delivery and payment (cash on delivery, Telebirr or bank transfer) in the chat.",order:"Order number",stock:"in stock",foot:"Contact: Telegram @"+TG+" · WhatsApp 0983474897",cat:{clothes:"Clothes",shoes:"Shoes",bags:"Bags",tech:"Electronics",home:"Home"},remove:"Remove",more:"Details"},
+ am:{slogan:"ሁሉንም ነገር፣ በየትኛውም ቦታ ይግዙ።",sub:"በደቂቃዎች ውስጥ ያዝዙ። ክፍያውን በቴሌግራም ወይም በዋትሳፕ ተስማምተን እንቀበላለን።",search:"ምርት ይፈልጉ",all:"ሁሉም",add:"ወደ ጋሪ ጨምር",out:"አልቋል",empty:"ምንም ምርት አልተገኘም። ሌላ ቃል ወይም ምድብ ይሞክሩ።",cart:"ጋሪዎ",cartEmpty:"ጋሪዎ ባዶ ነው። የወደዱትን ይጨምሩ።",wish:"የወደዱት ዝርዝር",wishEmpty:"እስካሁን ምንም አልተቀመጠም። በምርት ላይ ♥ ይንኩ።",total:"ጠቅላላ",checkout:"ትዕዛዝ ይስጡ",name:"ሙሉ ስም",phone:"ስልክ ቁጥር",email:"ኢሜይል (አማራጭ)",addr:"የመላኪያ አድራሻ",notes:"የትዕዛዝ ማስታወሻ (አማራጭ)",sendTg:"በቴሌግራም አዝዝ",sendWa:"በዋትሳፕ አዝዝ",copy:"የትዕዛዝ መልዕክት ቅዳ",copied:"መልዕክቱ ተቀድቷል",close:"ዝጋ",back:"ተመለስ",needName:"ስምዎን ያስገቡ።",pay:"የክፍያ ዘዴ",cod:"ሲደርስ መክፈል",bank:"የባንክ ዝውውር",fail:"ትዕዛዙን መላክ አልተቻለም። ክምችቱን ፈትሸው ደግመው ይሞክሩ።",needPhone:"ትክክለኛ ስልክ ቁጥር ያስገቡ።",needAddr:"የመላኪያ አድራሻዎን ያስገቡ።",done:"የትዕዛዝ መልዕክትዎ ዝግጁ ነው",doneSub:"በቴሌግራም ወይም በዋትሳፕ ይላኩልን። ዋጋውን፣ አቅርቦቱንና ክፍያውን (ሲደርስ መክፈል፣ ቴሌብር ወይም የባንክ ዝውውር) በውይይቱ ውስጥ እናረጋግጣለን።",order:"የትዕዛዝ ቁጥር",stock:"አለ",foot:"ያግኙን፦ ቴሌግራም @"+TG+" · ዋትሳፕ 0983474897",cat:{clothes:"ልብስ",shoes:"ጫማ",bags:"ቦርሳ",tech:"ኤሌክትሮኒክስ",home:"የቤት ዕቃ"},remove:"አስወግድ",more:"ዝርዝር"}
+};
+var P=[
+ {id:1,c:"clothes",e:"👕",bg:"#dbe4ff",en:"Cotton T-shirt",am:"የጥጥ ቲሸርት",p:650,o:850,s:20,d:{en:"Soft cotton, sizes S to XL.",am:"ለስላሳ ጥጥ፣ ከS እስከ XL።"}},
+ {id:2,c:"clothes",e:"🧥",bg:"#c9d6ff",en:"Warm winter jacket",am:"ሞቅ ያለ የክረምት ጃኬት",p:2400,o:0,s:8,d:{en:"Water-resistant shell with soft lining.",am:"ውሃ የማይወስድ ውጫዊ ልብስ ከለስላሳ ውስጠኛ ጋር።"}},
+ {id:3,c:"clothes",e:"👗",bg:"#e3e9ff",en:"Everyday dress",am:"የዕለት ቀሚስ",p:1500,o:1800,s:12,d:{en:"Light fabric, easy to wear all day.",am:"ቀላል ጨርቅ፣ ቀኑን ሙሉ ለመልበስ ምቹ።"}},
+ {id:4,c:"shoes",e:"👟",bg:"#d3deff",en:"Running sneakers",am:"የሩጫ ስኒከር",p:3200,o:3800,s:10,d:{en:"Cushioned sole, sizes 38 to 45.",am:"ለስላሳ ሶል፣ ከ38 እስከ 45።"}},
+ {id:5,c:"shoes",e:"👞",bg:"#c4d2fb",en:"Leather office shoes",am:"የቆዳ የቢሮ ጫማ",p:2800,o:0,s:0,d:{en:"Genuine leather, formal style.",am:"እውነተኛ ቆዳ፣ መደበኛ ዘይቤ።"}},
+ {id:6,c:"bags",e:"🎒",bg:"#dce5ff",en:"School and work backpack",am:"የትምህርትና የሥራ ቦርሳ",p:1200,o:1500,s:15,d:{en:"Fits a 15-inch laptop.",am:"15 ኢንች ላፕቶፕ ይይዛል።"}},
+ {id:7,c:"tech",e:"🎧",bg:"#cfdcff",en:"Wireless headphones",am:"ገመድ አልባ ጆሮ ማዳመጫ",p:1900,o:2400,s:14,d:{en:"Bluetooth, up to 20 hours of battery.",am:"ብሉቱዝ፣ እስከ 20 ሰዓት ባትሪ።"}},
+ {id:8,c:"tech",e:"🔌",bg:"#e6ecff",en:"Fast phone charger",am:"ፈጣን የስልክ ቻርጀር",p:450,o:0,s:40,d:{en:"20W fast charging, USB-C.",am:"20W ፈጣን ቻርጅ፣ USB-C።"}},
+ {id:9,c:"home",e:"🛋️",bg:"#d8e2ff",en:"Table lamp",am:"የጠረጴዛ መብራት",p:780,o:950,s:18,d:{en:"Warm light for reading.",am:"ለንባብ የሚሆን ሞቅ ያለ ብርሃን።"}}
+];
+var SB="https://mjbvxbqvxkisbwjbhpxt.supabase.co",KEY="sb_publishable_8DERH2KoyXMB_hNR5XmPhA_jgvNl8jB";
+var H={apikey:KEY,Authorization:"Bearer "+KEY,"Content-Type":"application/json"};
+var COL=["#dbe4ff","#c9d6ff","#e3e9ff","#d3deff","#c4d2fb","#dce5ff"];
+function load(){fetch(SB+"/rest/v1/products?select=*,categories(slug),product_images(url,sort)&active=eq.true&order=created_at.asc",{headers:H}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(a){if(!a.length)return;P=a.map(function(x,i){var im=(x.product_images||[]).sort(function(m,n){return m.sort-n.sort})[0];return{id:i+1,u:x.id,c:x.categories?x.categories.slug:"clothes",e:x.emoji||"🛍️",bg:COL[i%6],en:x.name_en,am:x.name_am,p:+x.price,o:+x.old_price||0,s:x.stock,img:im?im.url:"",d:{en:x.desc_en||"",am:x.desc_am||""}}});Object.keys(S.cart).forEach(function(k){if(!pr(k))delete S.cart[k]});render()}).catch(function(){})}
+var S={lang:"am",cat:"all",q:"",cart:{},wish:{}};
+try{var sv=JSON.parse(localStorage.getItem("arhibu")||"{}");if(sv.lang)S.lang=sv.lang;if(sv.cart)S.cart=sv.cart;if(sv.wish)S.wish=sv.wish}catch(e){}
+function save(){try{localStorage.setItem("arhibu",JSON.stringify({lang:S.lang,cart:S.cart,wish:S.wish}))}catch(e){}}
+var $=function(i){return document.getElementById(i)};
+function t(k){return L[S.lang][k]}
+function money(n){return n.toLocaleString("en-US")+" ETB"}
+function pr(id){return P.filter(function(x){return x.id==id})[0]}
+function nm(p){return p[S.lang]}
+function count(o){return Object.keys(o).reduce(function(a,k){return a+(typeof o[k]=="number"?o[k]:1)},0)}
+function toast(m){var x=$("toast");x.textContent=m;x.style.display="block";clearTimeout(toast.t);toast.t=setTimeout(function(){x.style.display="none"},2200)}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+
+function render(){
+  document.documentElement.lang=S.lang;
+  $("lang").textContent=S.lang=="am"?"EN":"አማ";
+  $("hTitle").textContent=t("slogan");$("hSub").textContent=t("sub");
+  $("q").placeholder=t("search");$("foot").textContent=t("foot");
+  var cats=["all"].concat(Object.keys(L.en.cat));
+  $("chips").innerHTML=cats.map(function(c){return '<button class="chip'+(S.cat==c?' on':'')+'" data-c="'+c+'">'+(c=="all"?t("all"):t("cat")[c])+'</button>'}).join("");
+  var q=S.q.toLowerCase();
+  var list=P.filter(function(p){return (S.cat=="all"||p.c==S.cat)&&(!q||p.en.toLowerCase().indexOf(q)>-1||p.am.indexOf(S.q)>-1)});
+  $("grid").innerHTML=list.map(function(p){
+    return '<article class="card"><button class="pic" style="background:'+p.bg+'" data-v="'+p.id+'" aria-label="'+esc(nm(p))+'">'+(p.img?'<img src="'+esc(p.img)+'" alt="" style="width:100%;height:100%;object-fit:cover">':p.e)+(p.o?'<span class="off">-'+Math.round((1-p.p/p.o)*100)+'%</span>':'')+'</button>'
+    +'<button class="heart" style="position:absolute;margin:8px;right:auto;left:auto" hidden></button>'
+    +'<div class="info"><div class="name">'+esc(nm(p))+'</div><div class="price">'+money(p.p)+(p.o?'<s>'+money(p.o)+'</s>':'')+'</div>'
+    +'<div style="display:flex;gap:6px"><button class="btn" style="flex:1" data-a="'+p.id+'"'+(p.s?'':' disabled')+'>'+(p.s?t("add"):t("out"))+'</button><button class="ib" data-w="'+p.id+'" aria-label="'+t("wish")+'">'+(S.wish[p.id]?'♥':'♡')+'</button></div></div></article>'}).join("");
+  $("empty").hidden=list.length>0;$("empty").textContent=t("empty");
+  $("cartN").textContent=count(S.cart);$("wishN").textContent=Object.keys(S.wish).length;
+}
+function open(h){$("panel").innerHTML=h;$("sheet").classList.add("open")}
+function shut(){$("sheet").classList.remove("open")}
+function addCart(id,n){var p=pr(id);var cur=S.cart[id]||0;if(cur+n>p.s){toast(t("stock")+": "+p.s);return}S.cart[id]=cur+n;if(S.cart[id]<=0)delete S.cart[id];save();render()}
+function cartTotal(){return Object.keys(S.cart).reduce(function(a,k){return a+pr(k).p*S.cart[k]},0)}
+
+function viewProduct(id){var p=pr(id);
+  open('<div class="pic" style="background:'+p.bg+';border-radius:14px;cursor:default;font-size:96px;overflow:hidden">'+(p.img?'<img src="'+esc(p.img)+'" alt="" style="width:100%;height:100%;object-fit:cover">':p.e)+'</div><h2>'+esc(nm(p))+'</h2><div class="price" style="font-size:19px">'+money(p.p)+(p.o?'<s>'+money(p.o)+'</s>':'')+'</div><p>'+esc(p.d[S.lang])+'</p><p class="mut">'+p.s+' '+t("stock")+'</p><div class="acts"><button class="btn" data-a="'+p.id+'"'+(p.s?'':' disabled')+'>'+t("add")+'</button><button class="btn alt" data-x>'+t("close")+'</button></div>')}
+function viewCart(){
+  var ks=Object.keys(S.cart);
+  if(!ks.length){open('<h2>'+t("cart")+'</h2><p class="mut">'+t("cartEmpty")+'</p><button class="btn alt" data-x style="width:100%">'+t("close")+'</button>');return}
+  open('<h2>'+t("cart")+'</h2>'+ks.map(function(k){var p=pr(k);return '<div class="row"><div class="em" style="background:'+p.bg+'">'+p.e+'</div><div class="t"><div class="name">'+esc(nm(p))+'</div><div class="mut">'+money(p.p)+'</div></div><div class="qty"><button data-m="'+k+'" aria-label="-">−</button><span>'+S.cart[k]+'</span><button data-p="'+k+'" aria-label="+">+</button></div></div>'}).join("")
+  +'<div class="tot"><span>'+t("total")+'</span><span>'+money(cartTotal())+'</span></div><div class="acts"><button class="btn" data-co>'+t("checkout")+'</button><button class="btn alt" data-x>'+t("close")+'</button></div>')}
+function viewWish(){
+  var ks=Object.keys(S.wish);
+  open('<h2>'+t("wish")+'</h2>'+(ks.length?ks.map(function(k){var p=pr(k);return '<div class="row"><div class="em" style="background:'+p.bg+'">'+p.e+'</div><div class="t"><div class="name">'+esc(nm(p))+'</div><div class="mut">'+money(p.p)+'</div></div><button class="btn" data-a="'+k+'"'+(p.s?'':' disabled')+'>+</button><button class="ib" data-w="'+k+'" data-wv aria-label="'+t("remove")+'">✕</button></div>'}).join(""):'<p class="mut">'+t("wishEmpty")+'</p>')+'<button class="btn alt" data-x style="width:100%;margin-top:12px">'+t("close")+'</button>')}
+var F={name:"",phone:"",email:"",addr:"",notes:""};
+function viewCheckout(err){
+  open('<h2>'+t("checkout")+'</h2>'
+  +'<label for="f_name">'+t("name")+'</label><input class="in" id="f_name" autocomplete="name" value="'+esc(F.name)+'">'
+  +'<label for="f_phone">'+t("phone")+'</label><input class="in" id="f_phone" type="tel" autocomplete="tel" placeholder="09..." value="'+esc(F.phone)+'">'
+  +'<label for="f_email">'+t("email")+'</label><input class="in" id="f_email" type="email" autocomplete="email" value="'+esc(F.email)+'">'
+  +'<label for="f_addr">'+t("addr")+'</label><textarea class="in" id="f_addr" rows="2" autocomplete="street-address">'+esc(F.addr)+'</textarea>'
+  +'<label for="f_notes">'+t("notes")+'</label><textarea class="in" id="f_notes" rows="2">'+esc(F.notes)+'</textarea>'
+  +'<label for="f_pay">'+t("pay")+'</label><select class="in" id="f_pay"><option value="cod">'+t("cod")+'</option><option value="telebirr">Telebirr</option><option value="bank">'+t("bank")+'</option></select>'
+  +'<div class="err" role="alert">'+(err||"")+'</div><div class="tot"><span>'+t("total")+'</span><span>'+money(cartTotal())+'</span></div>'
+  +'<div class="acts"><button class="btn" data-go>'+t("checkout")+'</button><button class="btn alt" data-cart>'+t("back")+'</button></div>')}
+function grab(){["name","phone","email","addr","notes"].forEach(function(k){var e=$("f_"+k);if(e)F[k]=e.value.trim()});var q=$("f_pay");if(q)F.pay=q.value}
+var ORD="",MSG="";
+function placeOrder(){
+  grab();
+  if(F.name.length<2)return viewCheckout(t("needName"));
+  if(F.phone.replace(/\D/g,"").length<9)return viewCheckout(t("needPhone"));
+  if(F.addr.length<4)return viewCheckout(t("needAddr"));
+  var items=Object.keys(S.cart).map(function(k){return{product_id:pr(k).u,qty:S.cart[k]}});
+  if(items.some(function(i){return !i.product_id}))return viewCheckout(t("fail"));
+  var btn=document.querySelector("[data-go]");if(btn)btn.disabled=true;
+  fetch(SB+"/rest/v1/rpc/place_order",{method:"POST",headers:H,body:JSON.stringify({p_name:F.name,p_phone:F.phone,p_email:F.email,p_address:F.addr,p_notes:F.notes,p_method:F.pay||"cod",p_items:items})}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(no){ORD=no;showOrder();load()}).catch(function(){viewCheckout(t("fail"))})}
+function showOrder(){
+  var lines=Object.keys(S.cart).map(function(k){var p=pr(k);return "• "+p.en+" x"+S.cart[k]+" = "+money(p.p*S.cart[k])});
+  MSG="ARHIBU order "+ORD+"\n"+lines.join("\n")+"\nTotal: "+money(cartTotal())+"\n\nName: "+F.name+"\nPhone: "+F.phone+(F.email?"\nEmail: "+F.email:"")+"\nAddress: "+F.addr+(F.notes?"\nNotes: "+F.notes:"")+"\n\nPayment: to be agreed in chat (cash on delivery, Telebirr or bank transfer).";
+  var e=encodeURIComponent(MSG);
+  open('<h2 class="ok">'+t("done")+'</h2><p>'+t("order")+': <b>'+ORD+'</b></p><p class="mut">'+t("doneSub")+'</p><textarea class="in" rows="7" readonly id="msg">'+esc(MSG)+'</textarea>'
+  +'<div class="acts" style="margin-top:10px"><a class="btn tg" style="text-align:center;text-decoration:none" target="_blank" rel="noopener" href="https://t.me/'+TG+'?text='+e+'" data-copy>'+t("sendTg")+'</a><a class="btn wa" style="text-align:center;text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/'+WA+'?text='+e+'">'+t("sendWa")+'</a><button class="btn alt" data-cp>'+t("copy")+'</button><button class="btn alt" data-clear>'+t("close")+'</button></div>')}
+function copyMsg(){try{navigator.clipboard.writeText(MSG).then(function(){toast(t("copied"))},function(){$("msg").select()})}catch(e){var m=$("msg");if(m){m.select()}}}
+
+document.addEventListener("click",function(ev){
+  var e=ev.target.closest("button,a,.sheet");if(!e)return;var d=e.dataset;
+  if(e.id=="sheet"&&ev.target===e){shut();return}
+  if(d.c){S.cat=d.c;render()}
+  else if(d.v){viewProduct(d.v)}
+  else if(d.a){addCart(+d.a,1);toast("✓ "+nm(pr(d.a)));if($("sheet").classList.contains("open")&&e.closest(".panel")&&d.a&&!e.closest(".row"))shut()}
+  else if(d.w){if(S.wish[d.w])delete S.wish[d.w];else S.wish[d.w]=1;save();render();if(d.wv)viewWish()}
+  else if(d.m){addCart(+d.m,-1);viewCart()}
+  else if(d.p){addCart(+d.p,1);viewCart()}
+  else if(d.co!==undefined){viewCheckout()}
+  else if(d.go!==undefined){placeOrder()}
+  else if(d.cart!==undefined){grab();viewCart()}
+  else if(d.cp!==undefined){copyMsg()}
+  else if(d.copy!==undefined){copyMsg()}
+  else if(d.clear!==undefined){S.cart={};save();render();shut()}
+  else if(d.x!==undefined){shut()}
+  else if(e.id=="lang"){S.lang=S.lang=="am"?"en":"am";save();render()}
+  else if(e.id=="cartB"){viewCart()}
+  else if(e.id=="wishB"){viewWish()}
+});
+$("q").addEventListener("input",function(e){S.q=e.target.value;render()});
+document.addEventListener("keydown",function(e){if(e.key=="Escape")shut()});
+render();load();
+if("serviceWorker" in navigator)window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})});
+</script>
+</body>
+</html>
