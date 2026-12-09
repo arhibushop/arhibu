@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>ARHIBU Admin</title>
+<style>
+:root{--blue:#1637B8;--ink:#0d1b4a;--mut:#5b668a;--line:#dfe5f6;--tile:#f3f6fd}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,"Noto Sans Ethiopic",sans-serif;color:var(--ink);background:#fff}
+header{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;background:var(--blue);color:#fff;padding:12px 14px}
+header span{display:flex;gap:6px}
+main{padding:14px;max-width:760px;margin:auto;display:grid;gap:12px}
+.box{max-width:340px;margin:12vh auto;padding:20px;display:grid;gap:8px}.box h1{color:var(--blue);margin:0}
+input,select{width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;background:var(--tile);font:inherit}
+input[type=checkbox]{width:auto}label{font-weight:600;display:block;margin-top:8px}
+.btn{border:0;background:var(--blue);color:#fff;border-radius:10px;padding:11px 14px;font-weight:700;cursor:pointer}
+.chip{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:99px;padding:6px 12px;cursor:pointer}
+.danger{color:#c0392b;margin-top:10px}
+.card{border:1px solid var(--line);border-radius:14px;padding:12px;display:grid;gap:6px}
+.top,.row{display:flex;justify-content:space-between;gap:10px;align-items:center}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.grow{flex:1}.mut{color:var(--mut);font-size:13px}ul{margin:0;padding-left:18px}
+.th{width:56px;height:56px;border-radius:10px;background:var(--tile);display:grid;place-items:center;font-size:28px;overflow:hidden}.th img{width:100%;height:100%;object-fit:cover}
+#msg{position:fixed;left:12px;right:12px;bottom:14px;padding:10px;border-radius:10px;text-align:center;color:#fff;margin:0}
+.good{background:#12805c}.bad{background:#c0392b}
+</style></head><body>
+<div id="app"></div>
+<script>
+var SB="https://mjbvxbqvxkisbwjbhpxt.supabase.co",KEY="sb_publishable_8DERH2KoyXMB_hNR5XmPhA_jgvNl8jB";
+var TOK="",TAB="orders",CATS=[],PR=[];
+var ST=["pending","confirmed","processing","shipped","delivered","cancelled"],PS=["unpaid","paid","refunded"];
+var $=function(i){return document.getElementById(i)};
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function msg(m,bad){var x=$("msg");if(!x)return;x.textContent=m;x.className=bad?"bad":"good";x.hidden=false;clearTimeout(msg.t);msg.t=setTimeout(function(){x.hidden=true},3000)}
+function api(path,o){o=o||{};var h={apikey:KEY,Authorization:"Bearer "+(TOK||KEY),"Content-Type":"application/json"};
+  if(o.h)for(var k in o.h)h[k]=o.h[k];
+  return fetch(SB+path,{method:o.m||"GET",headers:h,body:o.b}).then(function(r){return r.text().then(function(t){var j=null;try{j=t?JSON.parse(t):null}catch(e){}
+    if(!r.ok)throw new Error((j&&(j.message||j.msg||j.error_description||j.error))||("Error "+r.status));return j})})}
+function fail(e){if(/JWT|expired/i.test(e.message)){logout();return}msg(e.message,1)}
+
+function login(){$("app").innerHTML='<div class="box"><h1>ARHIBU</h1><div class="mut">Admin</div><label>Phone number</label><input id="ph" type="tel" autocomplete="username" placeholder="09..."><label>Password</label><input id="pw" type="password" autocomplete="current-password"><button id="go" class="btn" style="margin-top:10px">Sign in</button></div><p id="msg" hidden></p>';$("go").onclick=doLogin}
+function doLogin(){var ph=$("ph").value.replace(/\D/g,""),pw=$("pw").value;$("go").disabled=true;
+  api("/auth/v1/token?grant_type=password",{m:"POST",b:JSON.stringify({email:ph+"@arhibu.app",password:pw})})
+  .then(function(j){TOK=j.access_token;return api("/rest/v1/admins?select=id")})
+  .then(function(a){if(!a.length){TOK="";throw new Error("This account is not an admin")}try{sessionStorage.setItem("tk",TOK)}catch(e){}home()})
+  .catch(function(e){$("go").disabled=false;msg(/invalid login/i.test(e.message)?"Wrong phone number or password":e.message,1)})}
+function logout(){TOK="";try{sessionStorage.removeItem("tk")}catch(e){}login()}
+function home(){$("app").innerHTML='<header><b>ARHIBU Admin</b><span><button class="chip" id="tO">Orders</button><button class="chip" id="tP">Products</button><button class="chip" id="out">Sign out</button></span></header><main id="main"></main><p id="msg" hidden></p>';
+  $("tO").onclick=function(){TAB="orders";show()};$("tP").onclick=function(){TAB="products";show()};$("out").onclick=logout;
+  api("/rest/v1/categories?select=id,name_en&order=sort").then(function(c){CATS=c;show()}).catch(fail)}
+function show(){TAB=="orders"?orders():products()}
+
+function sel(id,arr,cur,k){return '<select data-'+k+'="'+id+'">'+arr.map(function(v){return '<option'+(v==cur?' selected':'')+'>'+v+'</option>'}).join("")+'</select>'}
+function orders(){$("main").innerHTML="<p>Loading…</p>";
+  api("/rest/v1/orders?select=*,order_items(name,qty,unit_price)&order=created_at.desc&limit=100").then(function(a){
+    $("main").innerHTML=a.length?a.map(function(o){return '<div class="card"><div class="top"><b>'+esc(o.order_no)+'</b><span class="mut">'+new Date(o.created_at).toLocaleString()+'</span></div><div>'+esc(o.customer_name)+' · <a href="tel:'+esc(o.phone)+'">'+esc(o.phone)+'</a></div><div class="mut">'+esc(o.address)+(o.notes?' — '+esc(o.notes):'')+'</div><ul>'+o.order_items.map(function(i){return '<li>'+esc(i.name)+' ×'+i.qty+' — '+(i.unit_price*i.qty).toLocaleString()+'</li>'}).join("")+'</ul><div class="top"><b>'+Number(o.total).toLocaleString()+' ETB</b><span class="mut">'+esc(o.payment_method)+'</span></div><div class="two">'+sel(o.id,ST,o.status,"st")+sel(o.id,PS,o.payment_status,"ps")+'</div></div>'}).join(""):'<p class="mut">No orders yet.</p>'}).catch(fail)}
+
+function products(){$("main").innerHTML="<p>Loading…</p>";
+  api("/rest/v1/products?select=*,product_images(url)&order=created_at.desc").then(function(a){PR=a;
+    $("main").innerHTML='<button class="btn" data-ed="new">+ Add product</button>'+a.map(function(p){var im=p.product_images[0];return '<div class="card row"><div class="th">'+(im?'<img src="'+esc(im.url)+'" alt="">':esc(p.emoji||"🛍️"))+'</div><div class="grow"><b>'+esc(p.name_en)+'</b><div class="mut">'+esc(p.name_am)+'</div><div>'+Number(p.price).toLocaleString()+' ETB · stock '+p.stock+(p.active?'':' · hidden')+'</div></div><button class="chip" data-ed="'+p.id+'">Edit</button></div>'}).join("")}).catch(fail)}
+function f(k,l,v,t){return '<label>'+l+'</label><input id="'+k+'" type="'+(t||"text")+'" step="any" value="'+esc(v)+'">'}
+function form(id){var p=PR.filter(function(x){return x.id==id})[0]||{active:true,stock:0,emoji:"🛍️"};
+  $("main").innerHTML='<div class="card"><h2 style="margin:0">'+(p.id?"Edit":"New")+' product</h2>'+f("name_en","Name (English)",p.name_en)+f("name_am","ስም (አማርኛ)",p.name_am)+f("desc_en","Description (English)",p.desc_en)+f("desc_am","መግለጫ (አማርኛ)",p.desc_am)+f("price","Price (ETB)",p.price,"number")+f("old_price","Old price (optional)",p.old_price,"number")+f("stock","Stock",p.stock,"number")+f("emoji","Emoji (used if no photo)",p.emoji)
+  +'<label>Category</label><select id="category_id">'+CATS.map(function(c){return '<option value="'+c.id+'"'+(c.id==p.category_id?" selected":"")+'>'+esc(c.name_en)+'</option>'}).join("")+'</select><label><input type="checkbox" id="active"'+(p.active?" checked":"")+'> Visible in shop</label><label>Photo</label><input type="file" id="file" accept="image/*"><div class="two" style="margin-top:10px"><button class="btn" id="sv">Save</button><button class="chip" id="cx">Cancel</button></div>'+(p.id?'<button class="chip danger" id="del">Delete product</button>':"")+'</div>';
+  $("cx").onclick=products;
+  if(p.id)$("del").onclick=function(){if(!confirm("Delete this product? If it was ordered before, hide it instead."))return;api("/rest/v1/products?id=eq."+p.id,{m:"DELETE"}).then(function(){msg("Deleted");products()}).catch(function(e){msg("Cannot delete (it has orders). Untick 'Visible in shop' instead.",1)})};
+  $("sv").onclick=function(){var b={name_en:$("name_en").value.trim(),name_am:$("name_am").value.trim(),desc_en:$("desc_en").value,desc_am:$("desc_am").value,price:+$("price").value,old_price:$("old_price").value?+$("old_price").value:null,stock:parseInt($("stock").value)||0,emoji:$("emoji").value,category_id:$("category_id").value,active:$("active").checked};
+    if(!b.name_en||!b.name_am||!(b.price>=0)){msg("Enter both names and a valid price",1);return}
+    $("sv").disabled=true;
+    api(p.id?"/rest/v1/products?id=eq."+p.id:"/rest/v1/products",{m:p.id?"PATCH":"POST",b:JSON.stringify(b),h:{Prefer:"return=representation"}}).then(function(r){
+      var pid=r[0].id,fl=$("file").files[0];if(!fl)return;
+      var nm=pid+"-"+Date.now()+"."+((fl.name.split(".").pop()||"jpg").toLowerCase());
+      return api("/storage/v1/object/products/"+nm,{m:"POST",b:fl,h:{"Content-Type":fl.type}})
+        .then(function(){return api("/rest/v1/product_images?product_id=eq."+pid,{m:"DELETE"})})
+        .then(function(){return api("/rest/v1/product_images",{m:"POST",b:JSON.stringify({product_id:pid,url:SB+"/storage/v1/object/public/products/"+nm})})})
+    }).then(function(){msg("Saved");products()}).catch(function(e){$("sv").disabled=false;fail(e)})}}
+
+document.addEventListener("click",function(e){var d=e.target.dataset;if(d&&d.ed)form(d.ed=="new"?"":d.ed)});
+document.addEventListener("change",function(e){var d=e.target.dataset;if(!d||!(d.st||d.ps))return;
+  var b=d.st?{status:e.target.value}:{payment_status:e.target.value};
+  api("/rest/v1/orders?id=eq."+(d.st||d.ps),{m:"PATCH",b:JSON.stringify(b)}).then(function(){msg("Saved")}).catch(fail)});
+try{TOK=sessionStorage.getItem("tk")||""}catch(e){}
+TOK?home():login();
+</script></body></html>
